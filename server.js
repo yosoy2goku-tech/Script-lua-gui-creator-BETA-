@@ -220,7 +220,7 @@ app.get("/loader", (req, res) => {
     const bootstrap = `
 local TOKEN = "${token}"
 
-local URL = "https://script-lua-gui-creator-beta.onrender.com/payload"
+local URL = "https://zyrenload.onrender.com/payload"
 
 local ok, result = pcall(function()
     return game:HttpGet(URL .. "?token=" .. TOKEN)
@@ -297,7 +297,7 @@ app.get("/loader2", (req, res) => {
     const bootstrap = `
 local TOKEN = "${token}"
 
-local URL = "https://script-lua-gui-creator-beta.onrender.com/payload2"
+local URL = "https://zyrenload.onrender.com/payload2"
 
 local ok, result = pcall(function()
     return game:HttpGet(URL .. "?token=" .. TOKEN)
@@ -534,7 +534,7 @@ for (let i = 3; i <= 12; i++) {
 
         const bootstrap = `
 local TOKEN = "${token}"
-local URL = "https://script-lua-gui-creator-beta.onrender.com/payload${loaderNumber}"
+local URL = "https://zyrenload.onrender.com/payload${loaderNumber}"
 local ok, result = pcall(function()
     return game:HttpGet(URL .. "?token=" .. TOKEN)
 end)
