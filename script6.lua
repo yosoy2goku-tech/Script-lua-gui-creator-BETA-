@@ -716,7 +716,7 @@ local function triggerShot(cam)
 if S.SilentAim and silent.armed then
 local part=freshAimPart(os.clock())
 if not part then return nil end
-return part.Parent,shotPoint(part,cam,true)
+return part.Parent,shotPoint(part,cam,true),part
 end
 local c=silentCenter(cam)
 local ray=cam:ViewportPointToRay(c.X,c.Y)
@@ -733,13 +733,17 @@ t={char=model}
 end
 end
 if not (t and targetOK(t)) then return nil end
-local point=hit.Position
-if S.TrigPart then
-local okP,part=pcall(intelligentPart,model,cam,c)
-if okP and part then point=shotPoint(part,cam,false) end
+local point,part=hit.Position,hit.Instance
+if S.TrigPart or part.Name =="ExpandedHitbox"then
+local okP,aim=pcall(intelligentPart,model,cam,c)
+if okP and aim then
+point,part=shotPoint(aim,cam,false),aim
+elseif part.Name =="ExpandedHitbox"then
+return nil
+end
 end
 if S.VisCheck and not weaponClear(point,model) then return nil end
-return model,point
+return model,point,part
 end
 local auto={nextScan=0,target=nil,since=0,weapon=nil,readyAt=0,msStamp=-10,keepUntil=0}
 local focusParams=RaycastParams.new()
@@ -870,7 +874,7 @@ return
 end
 if now<trig.nextScan then return end
 trig.nextScan=now+0.03
-local model,point=triggerShot(cam)
+local model,point,part=triggerShot(cam)
 if not model then
 trig.target=nil
 return
@@ -884,9 +888,16 @@ local tool=lp.Character and lp.Character:FindFirstChildOfClass("Tool")
 if tool then
 if ensureHook(triggerKind()) then
 shot.rx,shot.ry=bell(),bell()
-local _,fresh=triggerShot(cam)
-local fp=fresh or point
-if fp then trig.force={pos=fp,untilT=now+S.RedirectMs/1000} end
+local _,fresh,freshPart=triggerShot(cam)
+local fp,fpart=fresh or point,freshPart or part
+if fp then
+local force={pos=fp,untilT=now+S.RedirectMs/1000}
+if fpart and fpart.Parent then
+force.part,force.offset=fpart,fpart.CFrame:PointToObjectSpace(fp)
+force.hold,force.loose=true,true
+end
+trig.force=force
+end
 end
 tool:Activate()
 trig.last=now
@@ -1266,7 +1277,7 @@ new("UIGradient",{Color=ColorSequence.new(T.Accent,T.Accent2)},topLine)
 local bar=new("Frame",{Position=UDim2.fromOffset(0,2),Size=UDim2.new(1,0,0,28),BackgroundTransparency=1},main)
 new("TextLabel",{
 Position=UDim2.fromOffset(14,0),Size=UDim2.new(1,-50,1,0),BackgroundTransparency=1,RichText=true,
-Text ='<font color="rgb(236,112,196)"><b>boba</b></font>.cc   <font color="rgb(135,130,160)">by b3nx_1 in tiktok gracias por el apoyo</font>',
+Text ='<font color="rgb(236,112,196)"><b>boba</b></font>.cc   <font color="rgb(135,130,160)">https://discord.gg/Pb9Pq78pF</font>',
 Font=Enum.Font.GothamMedium,TextSize=13,TextColor3=T.Text,TextXAlignment=Enum.TextXAlignment.Left,
 },bar)
 local closeBtn=new("TextButton",{
@@ -2841,4 +2852,4 @@ S.Hitbox=false
 safely("Menu pages",buildPages)
 safely("Open menu",function() setOpen(true) end)
 notify("Loaded boba.cc v1.4.2 (".. home.Name ..")")
-notify("ttk: @b3nx_1")
+notify("b3nx_1")
